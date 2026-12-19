@@ -13,7 +13,7 @@ function attachSupplement(source){
   const boot='selectStage();\n</scr'+'ipt>';
   if([start,end,button,boot].some(s=>source.split(s).length!==2))return source;
   async function addSections(){
-    const digest='59251af22afcc3c3e1f2b73977e60bf74be35b6380ecec48caaba3f0f62b68b1';
+    const digest='6b5b98554e4bebbc0f6803acc436d09ffbe5a6f723b1bfaf3846562914ab3886';
     const url='eval/'+digest.slice(0,24)+'.bin';
     const ph=document.getElementById('phase3_policy_real');
     function message(label){const el=document.createElement('p');el.className='card';el.textContent=label;ph.replaceChildren(el)}
@@ -39,6 +39,17 @@ function attachSupplement(source){
       for(const [id,text] of Object.entries(data.clips)){
         const node=document.createElement('script');node.type='application/octet-stream';node.id=id;node.textContent=text;document.body.append(node);
       }
+      const allowed=new Map(Object.entries(data.clipMap||{}));
+      window.loadCodeRoboClip=async id=>{
+        const hash=allowed.get(id);
+        if(!hash||!/^[a-f0-9]{64}$/.test(hash))throw Error('unknown clip');
+        const part=await fetch('eval/'+hash.slice(0,24)+'.bin',{credentials:'same-origin',cache:'force-cache'});
+        if(!part.ok)throw Error('media not available');
+        const buffer=await part.arrayBuffer();
+        const sum=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',buffer)),x=>x.toString(16).padStart(2,'0')).join('');
+        if(sum!==hash)throw Error('unexpected recording revision');
+        return await readHubManifest(new Response(buffer));
+      };
       const run=document.createElement('script');run.textContent=data.player;document.body.append(run);
       const title=document.querySelector('.h3-title');
       if(title){const link=document.createElement('a');link.href='#phase3_policy_real';link.textContent='查看新视频与策略验证 →';title.before(link)}
