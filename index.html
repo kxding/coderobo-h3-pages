@@ -13,7 +13,7 @@ function attachSupplement(source){
   const boot='selectStage();\n</scr'+'ipt>';
   if([start,end,button,boot].some(s=>source.split(s).length!==2))return source;
   async function addSections(){
-    const digest='126a4cc250f0aa91278a3be4b5e8ac805dcbf3c62a23b7a13fb46cfc1afff0f3';
+    const digest='618fa80b904455d83631ba8102f89c092591ff64bd803eb2427d9246a2504ce8';
     const url='eval/'+digest.slice(0,24)+'.bin';
     const ph=document.getElementById('phase3_policy_real');
     function message(label){const el=document.createElement('p');el.className='card';el.textContent=label;ph.replaceChildren(el)}
